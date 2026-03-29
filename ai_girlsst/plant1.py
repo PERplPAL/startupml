@@ -9,9 +9,7 @@ import os
 
 app = FastAPI()
 
-# -------------------------------
-# Настройка модели
-# -------------------------------
+
 MODEL_NAME = "mesabo/agri-plant-disease-resnet50"
 
 model = AutoModelForImageClassification.from_pretrained(MODEL_NAME)
@@ -24,9 +22,7 @@ transform = transforms.Compose([
     transforms.ToTensor(),
 ])
 
-# -------------------------------
-# Endpoint: загруженное изображение
-# -------------------------------
+
 @app.post("/plant-disease")
 async def predict(file: UploadFile = File(...)):
 
@@ -47,28 +43,24 @@ async def predict(file: UploadFile = File(...)):
         "confidence": float(confidence.item())
     }
 
-# -------------------------------
-# Endpoint: показать demo изображения
-# -------------------------------
+
 DEMO_FOLDER = "demo_images"
 
 @app.get("/demo-list")
 def list_demo_images():
-    """Список demo изображений"""
+
     files = sorted(os.listdir(DEMO_FOLDER))
     return {"images": files}
 
 @app.get("/demo-leaf/{filename}")
 def get_demo_image(filename: str):
-    """Вернуть demo изображение"""
+    
     path = os.path.join(DEMO_FOLDER, filename)
     if os.path.exists(path):
         return FileResponse(path)
     return {"error": "File not found"}
 
-# -------------------------------
-# Endpoint: предсказание для demo изображения
-# -------------------------------
+
 @app.get("/demo-predict/{filename}")
 def demo_predict(filename: str):
     """Предсказание для demo изображения"""
